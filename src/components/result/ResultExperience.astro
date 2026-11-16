@@ -53,7 +53,7 @@ import DisclaimerNotice from './DisclaimerNotice.astro';
   const MONTH_NAMES_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
   let lastBirthDate: string | null = null;
-  let currentYear: number = 2026;
+  let currentYear: number = new Date().getFullYear();
 
   function formatDateStr(dateStr: string): string {
     const [y, m, d] = dateStr.split('-');
@@ -106,7 +106,7 @@ import DisclaimerNotice from './DisclaimerNotice.astro';
         nextYearText.textContent = 'Calculating...';
       } else {
         nextYearSpinner.classList.add('hidden');
-        nextYearText.textContent = 'Check Prediction for Next Year';
+        nextYearText.textContent = `Check Prediction for ${currentYear + 1}`;
       }
     }
 

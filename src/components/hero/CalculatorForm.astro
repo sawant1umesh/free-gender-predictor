@@ -13,7 +13,7 @@
         <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-pink-400 opacity-75"></span>
         <span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-pink-500"></span>
       </span>
-      2026 Ready
+      2026 &bull; 2027 Ready
     </span>
   </div>
 
@@ -53,6 +53,42 @@
           </div>
         </div>
       </div>
+    </div>
+
+    <!-- Target Prediction Year Selection -->
+    <div>
+      <fieldset class="space-y-2">
+        <legend class="block text-sm font-semibold text-gray-700 mb-1">
+          Target Prediction Year
+        </legend>
+        <div class="grid grid-cols-2 gap-3" role="radiogroup" aria-label="Target Prediction Year">
+          <label
+            id="label-year-2026"
+            class="year-toggle-label relative flex items-center justify-center py-2.5 px-4 rounded-xl border border-pink-500 bg-pink-50 text-pink-700 font-bold text-sm cursor-pointer shadow-xs transition-all duration-200 select-none"
+          >
+            <input
+              type="radio"
+              name="targetYear"
+              value="2026"
+              class="sr-only"
+              checked
+            />
+            <span>2026 Calendar</span>
+          </label>
+          <label
+            id="label-year-2027"
+            class="year-toggle-label relative flex items-center justify-center py-2.5 px-4 rounded-xl border border-gray-200 bg-white text-gray-600 font-medium text-sm cursor-pointer shadow-xs transition-all duration-200 hover:border-gray-300 select-none"
+          >
+            <input
+              type="radio"
+              name="targetYear"
+              value="2027"
+              class="sr-only"
+            />
+            <span>2027 Calendar</span>
+          </label>
+        </div>
+      </fieldset>
     </div>
 
     <button
@@ -175,6 +211,38 @@
       }
     }
 
+    const yearRadios = form.querySelectorAll<HTMLInputElement>('input[name="targetYear"]');
+    const label2026 = document.getElementById('label-year-2026');
+    const label2027 = document.getElementById('label-year-2027');
+
+    function updateYearToggleStyles(selectedVal: string) {
+      if (label2026 && label2027) {
+        if (selectedVal === '2026') {
+          label2026.className = 'year-toggle-label relative flex items-center justify-center py-2.5 px-4 rounded-xl border border-pink-500 bg-pink-50 text-pink-700 font-bold text-sm cursor-pointer shadow-xs transition-all duration-200 select-none';
+          label2027.className = 'year-toggle-label relative flex items-center justify-center py-2.5 px-4 rounded-xl border border-gray-200 bg-white text-gray-600 font-medium text-sm cursor-pointer shadow-xs transition-all duration-200 hover:border-gray-300 select-none';
+        } else {
+          label2027.className = 'year-toggle-label relative flex items-center justify-center py-2.5 px-4 rounded-xl border border-pink-500 bg-pink-50 text-pink-700 font-bold text-sm cursor-pointer shadow-xs transition-all duration-200 select-none';
+          label2026.className = 'year-toggle-label relative flex items-center justify-center py-2.5 px-4 rounded-xl border border-gray-200 bg-white text-gray-600 font-medium text-sm cursor-pointer shadow-xs transition-all duration-200 hover:border-gray-300 select-none';
+        }
+      }
+    }
+
+    yearRadios.forEach((radio) => {
+      radio.addEventListener('change', () => {
+        updateYearToggleStyles(radio.value);
+        clearError();
+      });
+    });
+
+    function getSelectedTargetYear(): number {
+      const checked = form?.querySelector<HTMLInputElement>('input[name="targetYear"]:checked');
+      if (checked && checked.value) {
+        const parsed = parseInt(checked.value, 10);
+        if (!isNaN(parsed)) return parsed;
+      }
+      return 2026;
+    }
+
     input.addEventListener('input', clearError);
 
     form.addEventListener('submit', async (e) => {
@@ -211,8 +279,8 @@
         return;
       }
 
-      const targetYear = new Date().getFullYear();
-      const targetDateStr = `${targetYear}-01-01`;
+      const selectedTargetYear = getSelectedTargetYear();
+      const targetDateStr = `${selectedTargetYear}-01-01`;
       if (!isEligibleMotherAge(value, targetDateStr)) {
         if (feedbackContainer) feedbackContainer.classList.add('hidden');
         if (ageErrorMsg) ageErrorMsg.classList.remove('hidden');
@@ -226,13 +294,13 @@
         const { generatePrediction } = await import('../../lib/api');
         const response = generatePrediction({
           motherBirthDate: value,
-          targetYear: 2026,
+          targetYear: selectedTargetYear,
         });
 
         setLoading(false);
 
         if (feedbackContainer && resultHeadline && resultDetail) {
-          resultHeadline.textContent = `2026 Analysis for Mother (Lunar Age ${response.viewModels.hero.motherLunarAge})`;
+          resultHeadline.textContent = `${selectedTargetYear} Analysis for Mother (Lunar Age ${response.viewModels.hero.motherLunarAge})`;
           resultDetail.textContent = `Dominant trend: ${response.viewModels.hero.headlineSummary}.`;
           feedbackContainer.classList.remove('hidden');
         }
